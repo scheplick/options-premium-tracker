@@ -52,6 +52,10 @@
       "destination": "/api/render?tool=multiples"
     },
     {
+      "source": "/history",
+      "destination": "/api/render?tool=history"
+    },
+    {
       "source": "/assets/holdings.xlsx",
       "destination": "https://scheplick.com/wp-content/uploads/2026/11/stefs-13f-tracker-2026-11-12.xlsx"
     }
