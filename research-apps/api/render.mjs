@@ -1,11 +1,10 @@
 const WP = 'https://scheplick.com';
 const research = 'https://research.scheplick.com';
-const filings = 'https://filings.scheplick.com';
 const options = 'https://options.scheplick.com';
 
 const pages = [
-  ['holdings',10795,'stefs-13f-tracker',filings+'/', 'Stef’s 13F Tracker','tracker.js','id="stef13f-app"'],
-  ['blze-holders',10757,'backblaze-institutional-ownership',filings+'/blze','Backblaze institutional ownership','ownership.js','class="blze-tracker"'],
+  ['holdings',10795,'stefs-13f-tracker',research+'/tracker', 'Stef’s 13F Tracker','tracker.js','id="stef13f-app"'],
+  ['blze-holders',10757,'backblaze-institutional-ownership',research+'/blze','Backblaze institutional ownership','ownership.js','class="blze-tracker"'],
   ['backblaze-valuation',10801,'backblaze-valuation',research+'/blze-valuation','Backblaze valuation','model.js','id="blze-fv-app"'],
   ['market-map',9968,'market-map-worksheet',research+'/market-map','Market map','worksheets.js','data-srt-type="market"'],
   ['drawdown',7454,'drawdown-recovery-worksheet',research+'/drawdown','Drawdown and recovery','worksheets.js','data-srt-type="drawdown"'],
@@ -33,7 +32,7 @@ function links(html) {
   });
 }
 function shell(title,canonical,body,script) {
-  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' | Stefan Cheplick</title><link rel="canonical" href="'+canonical+'"><link rel="stylesheet" href="/tools.css"></head><body><nav aria-label="Research navigation"><a href="'+research+'/">Research tools</a><a href="'+filings+'/">13F tracker</a><a href="'+options+'/">Options calculators</a><a href="'+WP+'/site-map/">The Library</a></nav><main>'+body+'</main><footer><a href="'+WP+'/">Stefan Cheplick</a> · <a href="'+WP+'/my-disclaimer/">Research disclosures</a></footer>'+(script?'<script defer src="/'+script+'"></script>':'')+'</body></html>';
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' | Stefan Cheplick</title><link rel="canonical" href="'+canonical+'"><link rel="stylesheet" href="/tools.css"></head><body><nav aria-label="Research navigation"><a href="'+research+'/">Research tools</a><a href="'+research+'/tracker">13F tracker</a><a href="'+options+'/">Options calculators</a><a href="'+WP+'/site-map/">The Library</a></nav><main>'+body+'</main><footer><a href="'+WP+'/">Stefan Cheplick</a> · <a href="'+WP+'/my-disclaimer/">Research disclosures</a></footer>'+(script?'<script defer src="/'+script+'"></script>':'')+'</body></html>';
 }
 function index() {
   const otherTools=[
