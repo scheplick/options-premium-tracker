@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://options.scheplick.com/sitemap.xml
