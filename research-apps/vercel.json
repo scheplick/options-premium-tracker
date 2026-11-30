@@ -1,0 +1,59 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "filings.scheplick.com"
+        }
+      ],
+      "destination": "/api/render?tool=holdings"
+    },
+    {
+      "source": "/",
+      "destination": "/api/render?tool=index"
+    },
+    {
+      "source": "/blze",
+      "destination": "/api/render?tool=blze-holders"
+    },
+    {
+      "source": "/tracker",
+      "destination": "/api/render?tool=holdings"
+    },
+    {
+      "source": "/blze-valuation",
+      "destination": "/api/render?tool=backblaze-valuation"
+    },
+    {
+      "source": "/market-map",
+      "destination": "/api/render?tool=market-map"
+    },
+    {
+      "source": "/drawdown",
+      "destination": "/api/render?tool=drawdown"
+    },
+    {
+      "source": "/compare",
+      "destination": "/api/render?tool=compare"
+    },
+    {
+      "source": "/concentration",
+      "destination": "/api/render?tool=concentration"
+    },
+    {
+      "source": "/theme-to-revenue",
+      "destination": "/api/render?tool=theme-to-revenue"
+    },
+    {
+      "source": "/multiples",
+      "destination": "/api/render?tool=multiples"
+    },
+    {
+      "source": "/assets/holdings.xlsx",
+      "destination": "https://scheplick.com/wp-content/uploads/2026/11/stefs-13f-tracker-2026-11-12.xlsx"
+    }
+  ]
+}
