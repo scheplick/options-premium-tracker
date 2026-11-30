@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Private Charts · Stefan Cheplick</title><link rel="canonical" href="https://charts.scheplick.com/"><link rel="stylesheet" href="/charts.css"><script type="module" src="/charts.js"></script></head>
+<body><main>
+<nav><a href="https://scheplick.com/">Stefan Cheplick</a><a href="https://research.scheplick.com/">Research tools</a></nav>
+<h1>Private charts</h1>
+<section id="gate" aria-live="polite"><p id="gate-msg">Checking your WordPress sign-in…</p><a class="action" href="https://scheplick.com/wp-admin/admin-post.php?action=scheplick_charts_open">Sign in with WordPress</a></section>
+<section id="workspace" hidden aria-label="Stock chart workspace">
+<form id="symbol-form"><label>Stock ticker <input id="symbol" maxlength="12" value="MU" autocapitalize="characters" spellcheck="false" required></label><button class="action" type="submit">Load chart</button></form>
+<div id="quick" aria-label="Quick symbols"><button>MU</button><button>BLZE</button><button>SPY</button><button>NVDA</button></div>
+<section class="panel"><header><div><h2 id="chart-title">MU</h2><p id="source">No data loaded</p></div><strong id="last-price"></strong></header>
+<div class="toolbar"><div id="intervals" role="group" aria-label="Candle interval"></div><label>Style <select id="style"><option value="line">Line</option><option value="candles">Candles</option></select></label><label><input id="volume" type="checkbox" checked> Volume</label></div>
+<p id="readout" aria-live="off">Open — · High — · Low — · Close — · Volume —</p>
+<canvas id="plot" width="900" height="360" aria-label="Price and volume chart. Use the navigation buttons to pan and zoom. Recent prices are available in the data table."></canvas>
+<div id="view" class="toolbar" aria-label="Chart navigation"><button data-action="older">Earlier</button><button data-action="newer">Later</button><button data-action="out" aria-label="Zoom out">−</button><button data-action="in" aria-label="Zoom in">+</button><button data-action="fit">Fit</button><button data-action="latest">Latest</button></div></section>
+<div class="toolbar"><button id="demo">Preview with sample data</button><button id="refresh">Refresh</button><label><input id="auto" type="checkbox"> Auto-refresh every 15s</label></div><p id="status" role="status"></p>
+<details><summary>Latest 20 bars</summary><div class="table"><table><thead><tr><th>New York time</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Volume</th></tr></thead><tbody id="data"></tbody></table></div></details>
+</section></main></body></html>
