@@ -3,6 +3,7 @@ const research = 'https://research.scheplick.com';
 const options = 'https://options.scheplick.com';
 
 const pages = [
+  ['investors',7533,'the-100-best-investors-ever-mega-list',research+'/investors','Investor profile finder','directory.js','data-srt-directory'],
   ['holdings',10795,'stefs-13f-tracker',research+'/tracker', 'Stef’s 13F Tracker','tracker.js','id="stef13f-app"'],
   ['blze-holders',10757,'backblaze-institutional-ownership',research+'/blze','Backblaze institutional ownership','ownership.js','class="blze-tracker"'],
   ['backblaze-valuation',10801,'backblaze-valuation',research+'/blze-valuation','Backblaze valuation','model.js','id="blze-fv-app"'],
@@ -14,7 +15,7 @@ const pages = [
   ['multiples',3763,'the-first-100-billion-pre-revenue-company',research+'/multiples','Valuation multiples','worksheets.js','data-srt-type="valuation"']
 ];
 const byKey = new Map(pages.map(row=>[row[0],row]));
-const destinations = new Map(pages.filter(p=>p[0]!=='multiples').map(p=>['/'+p[2]+'/',p[3]]));
+const destinations = new Map(pages.filter(p=>!['multiples','investors'].includes(p[0])).map(p=>['/'+p[2]+'/',p[3]]));
 destinations.set('/micron-options-max-pain-explorer/',options+'/mu');
 destinations.set('/backblaze-options-max-pain-explorer/',options+'/blze');
 
@@ -83,6 +84,13 @@ export default async function handler(req,res) {
     }
     if(key==='holdings'){
       html+='<p><a href="'+WP+'/13f-tracker-workbook-guide/">Open the original dashboard</a> to view watchlists saved in this browser on scheplick.com.</p>';
+    }
+    if(key==='investors'){
+      const section=html.match(/<section\b[^>]*data-srt-directory[^>]*>[\s\S]*?<\/section>/);
+      if(!section)throw Error('Missing investor profile directory');
+      const article=WP+'/'+p[2]+'/';
+      const directory=section[0].replace(/href="#/g,'href="'+article+'#').replace(/<p class="srt-muted">[^<]*<\/p>/,'');
+      html='<h1>Investor profile finder</h1>'+directory+'<p><a href="'+article+'">Read the full investor collection</a></p>';
     }
     if(key==='multiples'){
       const block=html.match(/<section\b[^>]*data-srt-type="valuation"[^>]*>[\s\S]*?<\/section>/);
