@@ -1,0 +1,32 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "mkdir -p dist && cp index.html dist/index.html && cp micron_options_standalone.html dist/mu.html && cp backblaze_options_standalone.html dist/blze.html",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/mu",
+      "destination": "/mu.html"
+    },
+    {
+      "source": "/blze",
+      "destination": "/blze.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/micron_options_standalone.html",
+      "destination": "/mu",
+      "permanent": true
+    },
+    {
+      "source": "/backblaze_options_standalone.html",
+      "destination": "/blze",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    }
+  ]
+}
