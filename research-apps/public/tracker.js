@@ -23,23 +23,48 @@ function changeHtml(r){var kind=movement(r),v=calcChange(r),delta=(r.shares===nu
 function sym(r){return (r.ticker||r.cusip||r.issuer||"").toUpperCase()}
 function stockKey(r){return (r.cusip || r.ticker || r.issuer).toUpperCase()}
 function normalizeFeed(p,labels){return {ticker:String(p.ticker||"").toUpperCase(),issuer:String(p.issuer||""),cusip:String(p.cusip||""),manager:String(labels[p.manager]||p.manager||""),managerId:p.manager,shares:p.shares==null?null:num(p.shares),prevShares:p.prevShares==null?null:num(p.prevShares),value:p.value==null?null:num(p.value),prevValue:p.prevValue==null?null:num(p.prevValue),kind:p.kind||"share",className:p.class||"",period:p.period||"",source:p.source||"",raw:p}}
-function normalizeWorkbook(row,sheet){var manager=first(row,["manager","fund","filer","manager_name","manager name"])||val(row,/manager|fund name|filer/);
+function safeSource(row){
+  var link=first(row,["Q3 primary table URL","Q2 primary table URL","Tairen Q3 primary URL"]);
+  if(!link)return "";
+  try{var url=new URL(link);return url.origin==="https://www.sec.gov" && url.pathname.startsWith("/Archives/")?url.href:""}catch(error){return ""}
+}
+function normalizeWorkbook(row,sheet){var manager=first(row,["manager","fund","filer","manager_name","manager name"])||val(row,/manager|fund name|filer/)||(sheet==="Tairen supplement"?"Tairen / Anther":"");
 var ticker=first(row,["ticker","symbol","stock ticker","stock"])||val(row,/^ticker$|^symbol$/);
 var issuer=first(row,["issuer","issuer name","name of issuer","company","company name","security","security name"])||val(row,/issuer|company/);
-var cusip=first(row,["cusip","cusip number","cusip9"])||"";
-var shares=first(row,["q3 shares","current shares","shares q3","shares current","2026q3 shares","q3_shares","current_shares","shares_latest","shares_2026_09_30"]);
-var old=first(row,["q2 shares","prior shares","previous shares","shares q2","q2_shares","previous_shares","shares_previous","shares_2026_06_30"]);
-var value=first(row,["q3 value","current value","latest value","value latest","value current","q3_value","current_value","value_2026_09_30"]);
-var prev=first(row,["q2 value","prior value","previous value","q2_value","previous_value","value_2026_06_30"]);
+var cusip=first(row,["Q3 CUSIP","Q2 CUSIP","cusip","cusip number","cusip9"])||"";
+var shares=first(row,["Q3 shares / units","Q3 combined shares","q3 shares","current shares","shares q3","shares current","2026q3 shares","q3_shares","current_shares","shares_latest","shares_2026_09_30"]);
+var old=first(row,["Q2 shares / units","Q2 combined shares","q2 shares","prior shares","previous shares","shares q2","q2_shares","previous_shares","shares_previous","shares_2026_06_30"]);
+var value=first(row,["Q3 reported value USD","q3 value","current value","latest value","value latest","value current","q3_value","current_value","value_2026_09_30"]);
+var prev=first(row,["Q2 reported value USD","q2 value","prior value","previous value","q2_value","previous_value","value_2026_06_30"]);
 if(value===null)value=first(row,["value usd","value_usd","market value","position value"]);
 if(shares===null)shares=first(row,["shares","shares held"]);
 if(!ticker){ticker=val(row,/ticker|symbol/)}
 if(!issuer){issuer=val(row,/issuer|company|security/)}
-return {ticker:String(ticker||"").trim().toUpperCase(),issuer:String(issuer||ticker||cusip||"Security").trim(),cusip:String(cusip||"").trim(),manager:String(manager||"Unspecified manager").trim(),managerId:"",shares:shares===null||shares===""?null:num(String(shares).replace(/[$,]/g,"")),prevShares:old===null||old===""?null:num(String(old).replace(/[$,]/g,"")),value:value===null||value===""?null:num(String(value).replace(/[$,]/g,"")),prevValue:prev===null||prev===""?null:num(String(prev).replace(/[$,]/g,"")),kind:"share",className:"",period:"2026-09-30",source:"",raw:row,sheet:sheet}}
+return {ticker:String(ticker||"").trim().toUpperCase(),issuer:String(issuer||ticker||cusip||"Security").trim(),cusip:String(cusip||"").trim(),manager:String(manager||"Unspecified manager").trim(),managerId:"",shares:shares===null||shares===""?null:num(String(shares).replace(/[$,]/g,"")),prevShares:old===null||old===""?null:num(String(old).replace(/[$,]/g,"")),value:value===null||value===""?null:num(String(value).replace(/[$,]/g,"")),prevValue:prev===null||prev===""?null:num(String(prev).replace(/[$,]/g,"")),kind:/^(call|put|warrant)$/i.test(row.Instrument||"")?row.Instrument.toLowerCase():"share",className:row["Reported class"]||"",period:currentFile?"":"2026-09-30",source:safeSource(row),raw:row,sheet:sheet}}
 function scoreSheet(rows,name){if(!rows.length)return -1;var keys=Object.keys(rows[0]).join(" ").toLowerCase();var score=Math.min(rows.length,600)/4; if(/audit|holdings|positions|signal/i.test(name))score+=110;if(/ticker|symbol|cusip|issuer|stock/.test(keys))score+=120;if(/manager|fund/.test(keys))score+=75;if(/share|position/.test(keys))score+=20;return score}
-function activateSheet(name){if(!sheets[name])return;activeSheet=name;dataset=sheets[name].map(function(r){return normalizeWorkbook(r,name)});mode="snapshot";lastUpdated="2026-11-12";sourceName="Research workbook • November 12, 2026 snapshot";managerInfo=Array.from(new Set(dataset.map(function(p){return p.manager}))).map(function(name,i){return {id:"w"+i,name:name,period:"2026-09-30",filed:"",rows:dataset.filter(function(r){return r.manager===name}).length,status:"snapshot"}});resetBrowse();render()}
+function activateSheet(name){if(!sheets[name])return;activeSheet=name;$("s13f-sheet").value=name;dataset=sheets[name].map(function(r){return normalizeWorkbook(r,name)});mode="snapshot";lastUpdated="2026-11-12";sourceName=currentFile?"User-imported workbook: "+currentFile.name:"Research workbook • November 12, 2026 snapshot";if(currentFile)lastUpdated="User import";managerInfo=Array.from(new Set(dataset.map(function(p){return p.manager}))).map(function(name,i){return {id:"w"+i,name:name,period:"2026-09-30",filed:"",rows:dataset.filter(function(r){return r.manager===name}).length,status:"snapshot"}});resetBrowse();render()}
 function loadXlsx(){return new Promise(function(resolve,reject){if(window.XLSX)return resolve();var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=resolve;s.onerror=function(){reject(new Error("Excel parser unavailable"))};document.head.appendChild(s)})}
-function parseWorkbook(buf){var wb=XLSX.read(buf,{type:"array",cellDates:false});var out={};wb.SheetNames.forEach(function(name){var rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{defval:"",raw:true});if(rows.length)out[name]=rows});return out}
+function parseWorkbook(buf){
+  var wb=XLSX.read(buf,{type:"array",cellDates:false});
+  var out={};
+  wb.SheetNames.forEach(function(name){
+    var matrix=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:"",blankrows:false});
+    var header=matrix.findIndex(function(row){
+      var keys=row.map(nkey);
+      return keys.some(function(k){return /^(ticker|symbol|cusip|q3cusip|issuer|nameofissuer|companyname)$/.test(k)}) &&
+        keys.some(function(k){return /shares|valueusd|marketvalue/.test(k)});
+    });
+    if(header<0)return;
+    var labels=matrix[header];
+    var rows=matrix.slice(header+1).map(function(cells){
+      var record=Object.create(null);
+      labels.forEach(function(label,index){if(label)record[label]=cells[index]});
+      return record;
+    }).filter(function(row){return first(row,["ticker","symbol","cusip","Q3 CUSIP","Q2 CUSIP","issuer","Issuer (Q3 or latest)","name of issuer","company name"])!==null});
+    if(rows.length)out[name]=rows;
+  });
+  return out;
+}
 function loadWorkbook(url){return loadXlsx().then(function(){return fetch(url,{cache:"no-store"})}).then(function(r){if(!r.ok)throw Error("Workbook HTTP "+r.status);return r.arrayBuffer()}).then(function(buf){sheets=parseWorkbook(buf);var names=Object.keys(sheets);if(!names.length)throw Error("Workbook has no rows");fillSheetSelect(names);var best=names.slice().sort(function(a,b){return scoreSheet(sheets[b],b)-scoreSheet(sheets[a],a)})[0];activateSheet(best);$("s13f-import-status").textContent="Loaded "+names.length+" workbook tab(s); "+dataset.length.toLocaleString()+" rows in selected tab."})}
 function fillSheetSelect(names){$("s13f-sheet").innerHTML=names.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+" ("+sheets[x].length+" rows)</option>"}).join("")}
 function setSnapshot(rows){dataset=rows;sourceName="Illustrative selection from November 12 research";lastUpdated="2026-11-12";mode="snapshot";managerInfo=Array.from(new Set(rows.map(function(r){return r.manager}))).map(function(n,i){return {id:"s"+i,name:n,period:"2026-09-30",status:"snapshot"}});resetBrowse();render()}
@@ -58,7 +83,7 @@ function filterRows(){var q=$("s13f-search").value.trim().toLowerCase(),m=$("s13
 function resetBrowse(){page=0;order="value";descending=true;$("s13f-search").value="";$("s13f-change").value="";$("s13f-min").value="0";$("s13f-manager").value=""}
 function render(){var managers=Array.from(new Set(dataset.map(function(r){return r.manager}).filter(Boolean))).sort();var current=$("s13f-manager").value;$("s13f-manager").innerHTML='<option value="">All managers</option>'+managers.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+"</option>"}).join("");$("s13f-manager").value=managers.includes(current)?current:"";groups={};dataset.forEach(function(r){var key=stockKey(r);if(!groups[key])groups[key]=[];groups[key].push(r)});
 $("s13f-rows").textContent=dataset.length.toLocaleString();$("s13f-securities").textContent=Object.keys(groups).length.toLocaleString();$("s13f-manager-count").textContent=managers.length.toLocaleString();$("s13f-watch-count").textContent=dashboard.lists[dashboard.active].length.toLocaleString();
-$("s13f-source").textContent=sourceName;$("s13f-refresh").textContent=mode==="feed"?"Feed fetched: "+lastUpdated+" • Filing dates vary by manager":"Research snapshot: November 12, 2026 • Automatic refresh not connected";
+$("s13f-source").textContent=sourceName;$("s13f-refresh").textContent=mode==="feed"?"Feed fetched: "+lastUpdated+" • Filing dates vary by manager":currentFile?"Local workbook • Date and scope as supplied in the file":"Research snapshot: November 12, 2026 • Automatic refresh not connected";
 visible=filterRows();if(page>=Math.ceil(visible.length/perPage))page=0;
 var rows=visible.slice(page*perPage,(page+1)*perPage);$("s13f-filter-summary").textContent=visible.length.toLocaleString()+" matching security/manager positions";
 $("s13f-tbody").innerHTML=rows.map(function(r,i){return '<tr data-row="'+(page*perPage+i)+'"><td><b>'+esc(sym(r))+'</b><span class="issuer muted">'+esc(r.issuer)+'</span></td><td>'+esc(r.manager)+'</td><td class="number">'+(r.shares===null?"—":compact(r.shares))+'</td><td class="number">'+changeHtml(r)+'</td><td class="number">'+usd(r.value)+'</td><td>'+(r.source?'<a target="_blank" rel="noopener" href="'+esc(r.source)+'">SEC ↗</a>':'<span class="muted">Snapshot</span>')+'</td></tr>'}).join("")||'<tr><td colspan="6">No matching records. Try a broader query, another manager, or a different minimum position size.</td></tr>';
@@ -87,6 +112,6 @@ $("s13f-chipbox").onclick=function(e){var btn=e.target.closest("button[data-remo
 $("s13f-watch-rows").onclick=function(e){var btn=e.target.closest("button[data-open]");if(btn){var r=dataset.find(function(x){return sym(x)===btn.dataset.open||stockKey(x)===btn.dataset.open});if(r){tab("screener");inspect(r)}else{tab("screener");$("s13f-search").value=btn.dataset.open;render()}}};
 $("s13f-reload").onclick=function(){$("s13f-source").textContent="Checking…";load()};
 $("s13f-sheet").onchange=function(){activateSheet(this.value)};
-$("s13f-import").onchange=function(e){var f=e.target.files[0];if(!f)return;currentFile=f;$("s13f-import-status").textContent="Reading "+f.name+"…";var reader=new FileReader();reader.onload=function(){loadXlsx().then(function(){sheets=parseWorkbook(reader.result);var names=Object.keys(sheets);fillSheetSelect(names);var best=names.slice().sort(function(a,b){return scoreSheet(sheets[b],b)-scoreSheet(sheets[a],a)})[0];activateSheet(best);sourceName="User-imported workbook: "+f.name;lastUpdated=new Date().toISOString();render();$("s13f-import-status").textContent="Imported "+f.name+" locally; "+dataset.length+" rows displayed."}).catch(function(err){$("s13f-import-status").textContent=err.message})};reader.readAsArrayBuffer(f)};
+$("s13f-import").onchange=function(e){var f=e.target.files[0];if(!f)return;currentFile=f;$("s13f-import-status").textContent="Reading "+f.name+"…";var reader=new FileReader();reader.onload=function(){loadXlsx().then(function(){sheets=parseWorkbook(reader.result);var names=Object.keys(sheets);if(!names.length)throw Error("No holdings table found. Include a ticker or issuer and a shares or value column.");fillSheetSelect(names);var best=names.slice().sort(function(a,b){return scoreSheet(sheets[b],b)-scoreSheet(sheets[a],a)})[0];activateSheet(best);sourceName="User-imported workbook: "+f.name;lastUpdated=new Date().toISOString();render();$("s13f-import-status").textContent="Imported "+f.name+" locally; "+dataset.length+" rows displayed."}).catch(function(err){$("s13f-import-status").textContent=err.message})};reader.readAsArrayBuffer(f)};
 load();
 })();
